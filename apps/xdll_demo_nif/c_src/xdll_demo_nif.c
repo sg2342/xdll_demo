@@ -22,7 +22,7 @@ static void on_halt(void *priv) {
   args[3] = "-eval";
   args[4] = (char*)priv;
   args[5] = NULL;
-  _spawnvp( _P_DETACH, args[0], args);
+  _spawnvp(_P_DETACH, args[0], args);
 #endif
 }
 
@@ -32,7 +32,7 @@ int load(ErlNifEnv* env, void** priv, ERL_NIF_TERM cleanup) {
   char *buf;
  
   // copy cleanup string to priv
-  // setup on_halt
+  // setup delay_halt and on_halt
   if (enif_get_string_length(env, cleanup, &len, ERL_NIF_UTF8) &&
       NULL != (buf = (char*)enif_alloc(len + 1)) &&
       (len + 1) == enif_get_string(env, cleanup, buf, len + 1, ERL_NIF_UTF8) &&
