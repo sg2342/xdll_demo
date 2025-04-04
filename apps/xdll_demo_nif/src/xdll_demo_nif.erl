@@ -29,12 +29,12 @@ init() ->
             ok = erlang:load_nif(LoadPath, ""),
 	    file:delete(Path);
 	win32 ->
-	    %% pass cleanup code as argument in load_nif since
-	    %% win32 prevents deletion of the file as long as the dll is in use
+	    %% win32 prevents deletion of the file as long as the dll is in use:
+	    %% pass cleanup code as argument in load_nif
 	    Cleanup =
-		"F=fun L(P)->case file:delete(P)of{error,eaccess}->" ++
-		"timer:sleep(500),L(P);_->erlang:halt(0)end end,F(\\\"" ++
-		Path ++ "\\\").",
+		"\"F=fun L(P)->case file:delete(P)of{error,eacces}->" ++
+		"timer:sleep(100),L(P);_->erlang:halt(0)end end,F(\\\"" ++
+		Path ++ "\\\").\"",
             erlang:load_nif(LoadPath, Cleanup)
     end.
 

@@ -15,13 +15,16 @@ static ERL_NIF_TERM test_nif(ErlNifEnv* env, int argc,
 static void on_halt(void *priv) {
 #ifdef _WIN32
   // async spawn erl.exe to eval cleanup string
-  char * args[6];
+  char * args[9];
   args[0] = "erl";
   args[1] = "-noshell";
   args[2] = "-noinput";
-  args[3] = "-eval";
-  args[4] = (char*)priv;
-  args[5] = NULL;
+  args[3] = "-nouser";
+  args[4] = "-boot";
+  args[5] = "start_clean";
+  args[6] = "-eval";
+  args[7] = (char*)priv;
+  args[8] = NULL;
   _spawnvp(_P_DETACH, args[0], args);
 #endif
 }
@@ -35,7 +38,7 @@ int load(ErlNifEnv* env, void** priv, ERL_NIF_TERM cleanup) {
   // setup delay_halt and on_halt
   if (enif_get_string_length(env, cleanup, &len, ERL_NIF_UTF8) &&
       NULL != (buf = (char*)enif_alloc(len + 1)) &&
-      (len + 1) == enif_get_string(env, cleanup, buf, len + 1, ERL_NIF_UTF8) &&
+      (int)(len + 1) == enif_get_string(env, cleanup, buf, len + 1, ERL_NIF_UTF8) &&
       0 == enif_set_option(env, ERL_NIF_OPT_DELAY_HALT) &&
       0 == enif_set_option(env, ERL_NIF_OPT_ON_HALT, &on_halt)) {
     *priv = buf;
